@@ -344,11 +344,12 @@ export const useMultiFileAuthState = async (
 						}
 					}
 
-					// Sequential rather than parallel: the per-file locks
-					// serialize naturally and a single failure cleans up its
-					// own `.tmp` without affecting siblings.
-					for (const w of writes) {
-						await writeData(w.value, w.file)
+					// Write distinct key files in bounded parallel batches: per-file
+					// locks still serialize any collisions on the same path, while
+					// initial 812-prekey uploads avoid stalling CB:success past timeout.
+					const WRITE_BATCH_SIZE = 32
+					for (let i = 0; i < writes.length; i += WRITE_BATCH_SIZE) {
+						await Promise.all(writes.slice(i, i + WRITE_BATCH_SIZE).map(w => writeData(w.value, w.file)))
 					}
 
 					// Deletions happen after writes so a swap-and-delete style
