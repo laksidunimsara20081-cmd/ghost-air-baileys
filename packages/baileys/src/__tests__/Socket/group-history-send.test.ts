@@ -439,14 +439,11 @@ describe('sendGroupHistory', () => {
 	})
 
 	it('refuses a bundle with more records than receivers decode, before uploading', async () => {
-		const comments = Array.from(
-			{ length: 5_000 },
-			(_, i): WAMessage => ({
-				key: { remoteJid: GROUP, fromMe: false, id: `C${i}`, participant: OLD_MEMBER },
-				messageTimestamp: now - 200,
-				commentMetadata: { commentParentKey: { id: 'OLD1' } }
-			})
-		)
+		const comments = Array.from({ length: 5_000 }, (_, i): WAMessage => ({
+			key: { remoteJid: GROUP, fromMe: false, id: `C${i}`, participant: OLD_MEMBER },
+			messageTimestamp: now - 200,
+			commentMetadata: { commentParentKey: { id: 'OLD1' } }
+		}))
 		await expect(
 			sock.sendGroupHistory(GROUP, [NEW_MEMBER], history, { sendNotice: false, commentMessages: comments })
 		).rejects.toThrow(/too many records/)

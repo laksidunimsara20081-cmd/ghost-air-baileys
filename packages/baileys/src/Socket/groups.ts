@@ -387,8 +387,7 @@ export const extractGroupMetadata = (result: BinaryNode) => {
 	const eph = getBinaryNodeChild(group, 'ephemeral')?.attrs.expiration
 	const memberAddMode = getBinaryNodeChildString(group, 'member_add_mode') === 'all_member_add'
 	const memberShareGroupHistoryMode = getBinaryNodeChildString(group, 'member_share_group_history_mode') as
-		| GroupMemberShareHistoryMode
-		| undefined
+		GroupMemberShareHistoryMode | undefined
 	const metadata: GroupMetadata = {
 		id: groupId,
 		notify: group.attrs.notify,

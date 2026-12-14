@@ -137,7 +137,7 @@ describe('encrypt notification from the server', () => {
 			content?: BinaryNode[]
 		) => {
 			// a full batch is generated and stored first; a fixed iteration budget runs out when the suite runs in parallel
-			for (const deadline = Date.now() + 10_000; Date.now() < deadline; ) {
+			for (const deadline = Date.now() + 10_000; Date.now() < deadline;) {
 				const node = (await sentNodes(ws)).find(match)
 				if (node) {
 					sock.ws.emit(`TAG:${node.attrs.id}`, {
@@ -156,7 +156,7 @@ describe('encrypt notification from the server', () => {
 
 		/** the upload runs detached from the notification, so wait for its result to land in the creds */
 		const uploadDone = async (state: { creds: { firstUnuploadedPreKeyId: number } }, firstUnuploaded: number) => {
-			for (const deadline = Date.now() + 10_000; Date.now() < deadline; ) {
+			for (const deadline = Date.now() + 10_000; Date.now() < deadline;) {
 				if (state.creds.firstUnuploadedPreKeyId === firstUnuploaded) return
 				await new Promise(resolve => setTimeout(resolve, 5))
 			}

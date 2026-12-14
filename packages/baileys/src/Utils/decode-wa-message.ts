@@ -99,13 +99,7 @@ export const SERVER_ERROR_CODES = {
 } as const
 
 type MessageType =
-	| 'chat'
-	| 'peer_broadcast'
-	| 'other_broadcast'
-	| 'group'
-	| 'direct_peer_status'
-	| 'other_status'
-	| 'newsletter'
+	'chat' | 'peer_broadcast' | 'other_broadcast' | 'group' | 'direct_peer_status' | 'other_status' | 'newsletter'
 
 export const extractAddressingContext = (stanza: BinaryNode) => {
 	let senderAlt: string | undefined
@@ -344,7 +338,7 @@ export const decryptMessageNode = (
 						fullMessage.verifiedBizName = details.verifiedName
 					}
 
-					if (tag === 'unavailable' && attrs.type === 'view_once') {
+					if (tag === 'unavailable' && (attrs.type === 'view_once' || attrs.type === 'view_once_unavailable_fanout')) {
 						fullMessage.key.isViewOnce = true // TODO: remove from here and add a STUB TYPE
 					}
 
@@ -456,8 +450,8 @@ export const decryptMessageNode = (
 				fullMessage.isGroupStatus = true
 			}
 
-			// if nothing was found to decrypt
-			if (!decryptables && !fullMessage.key?.isViewOnce) {
+			// if nothing was found to decrypt (do not exclude view-once stubs so retry in messages-recv can fire)
+			if (!decryptables) {
 				fullMessage.messageStubType = proto.WebMessageInfo.StubType.CIPHERTEXT
 				fullMessage.messageStubParameters = [NO_MESSAGE_FOUND_ERROR_TEXT]
 			}

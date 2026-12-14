@@ -24,6 +24,8 @@ export type BrowsersMap = {
 	baileys(browser: string): [string, string, string]
 	windows(browser: string): [string, string, string]
 	android(browser: string): [string, string, string]
+	/** Android phone mode for view-once message compatibility */
+	androidPhone(browser: string): [string, string, string]
 	appropriate(browser: string): [string, string, string]
 }
 

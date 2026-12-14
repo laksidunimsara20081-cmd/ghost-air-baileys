@@ -14,18 +14,23 @@ import { encodeBigEndian } from './generics'
 import { createSignalIdentity } from './signal'
 
 const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
+	// Hybrid (upstream Baileys values + Android device): the server
+	// delivers view-once media only to a device it recognises as mobile,
+	// so device must be 'Android' for view-once — while osVersion/osBuildNumber
+	// stay generic '0.1' so the pairing handshake does not fail with 516.
+	const isAndroid = config.browser[1].toLocaleLowerCase().includes('android')
 	return {
 		appVersion: {
 			primary: config.version[0],
 			secondary: config.version[1],
 			tertiary: config.version[2]
 		},
-		platform: config.browser[1].toLocaleLowerCase().includes('android')
+		platform: isAndroid
 			? proto.ClientPayload.UserAgent.Platform.ANDROID
 			: proto.ClientPayload.UserAgent.Platform.WEB,
 		releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
 		osVersion: '0.1',
-		device: 'Desktop',
+		device: isAndroid ? 'Android' : 'Desktop',
 		osBuildNumber: '0.1',
 		localeLanguageIso6391: 'en',
 

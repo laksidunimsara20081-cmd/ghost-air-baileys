@@ -113,20 +113,18 @@ const makeHarness = () => {
 							{
 								tag: 'list',
 								attrs: {},
-								content: users.map(
-									(user): BinaryNode => ({
-										tag: 'user',
-										attrs: { jid: user.attrs.jid! },
-										content: [
-											{
-												tag: 'devices',
-												attrs: {},
-												content: [{ tag: 'device-list', attrs: {}, content: [{ tag: 'device', attrs: { id: '0' } }] }]
-											},
-											{ tag: 'lid', attrs: { val: CONTACT_LID } }
-										]
-									})
-								)
+								content: users.map((user): BinaryNode => ({
+									tag: 'user',
+									attrs: { jid: user.attrs.jid! },
+									content: [
+										{
+											tag: 'devices',
+											attrs: {},
+											content: [{ tag: 'device-list', attrs: {}, content: [{ tag: 'device', attrs: { id: '0' } }] }]
+										},
+										{ tag: 'lid', attrs: { val: CONTACT_LID } }
+									]
+								}))
 							}
 						]
 					}

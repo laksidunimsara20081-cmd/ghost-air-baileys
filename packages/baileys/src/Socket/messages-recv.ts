@@ -2249,15 +2249,26 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 						// Check if this is eligible for placeholder resend (matching WA Web filters).
 						const unavailableNode = getBinaryNodeChild(node, 'unavailable')
 						const unavailableType = unavailableNode?.attrs?.type
-						if (
-							unavailableType === 'bot_unavailable_fanout' ||
-							unavailableType === 'hosted_unavailable_fanout' ||
-							unavailableType === 'view_once_unavailable_fanout'
-						) {
+						if (unavailableType === 'bot_unavailable_fanout' || unavailableType === 'hosted_unavailable_fanout') {
 							logger.debug(
 								{ msgId: msg.key.id, unavailableType },
 								'skipping placeholder resend for excluded unavailable type'
 							)
+							acked = true
+							return sendMessageAck(node)
+						}
+
+						if (unavailableType === 'view_once_unavailable_fanout') {
+							logger.info({ msgId: msg.key.id }, 'view-once message unavailable on this platform (non-Android companion)')
+							msg.messageStubParameters = [...(msg.messageStubParameters || []), 'view_once_unavailable']
+							// Ask the sender's device directly via retry receipt; best-effort recovery for view-once media.
+							try {
+								await sendRetryRequest(node)
+								logger.debug({ msgId: msg.key.id }, 'sent retry request for view-once message')
+							} catch (err) {
+								logger.warn({ msgId: msg.key.id, err }, 'view-once retry request failed')
+							}
+
 							acked = true
 							return sendMessageAck(node)
 						}

@@ -2,11 +2,9 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "allowImportingTsExtensions": false,
-    "outDir": "lib",
-    "declaration": true,
-    "declarationMap": false,
-    "sourceMap": false
+    "rootDir": "./src",
+    "outDir": "./lib"
   },
-  "exclude": ["node_modules","src/__tests__"]
+  "include": ["src/**/*.ts", "WAProto/**/*.d.ts"],
+  "exclude": ["node_modules", "lib", "src/__tests__/**", "Example/**"]
 }
