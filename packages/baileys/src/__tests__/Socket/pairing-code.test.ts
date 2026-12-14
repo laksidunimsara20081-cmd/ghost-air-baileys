@@ -3,7 +3,12 @@ import { proto } from 'protococktail'
 import { AbstractSocketClient } from '../../Socket/Client/types'
 import type { AuthenticationCreds } from '../../Types'
 import type { BinaryNode } from '../../WABinary'
-import { decodeBinaryNode, getBinaryNodeChild, getBinaryNodeChildBuffer } from '../../WABinary'
+import {
+	decodeBinaryNode,
+	getBinaryNodeChild,
+	getBinaryNodeChildBuffer,
+	getBinaryNodeChildString
+} from '../../WABinary'
 
 /** the reply the fake server sends to a companion_hello IQ, built from the request */
 let reply: ((request: BinaryNode) => BinaryNode | undefined) | undefined
@@ -109,6 +114,20 @@ const setup = async (creds: Partial<AuthenticationCreds> = {}) => {
 	}
 }
 
+const completeHandshake = async (sock: Awaited<ReturnType<typeof setup>>['sock']) => {
+	const savedReply = reply
+	reply = undefined
+	try {
+		const [open] = sock.ws.listeners('open')
+		if (!open) throw new Error('Missing socket open handler')
+		const ready = open()
+		sock.ws.emit('frame', proto.HandshakeMessage.encode({ serverHello: {} }).finish())
+		await ready
+	} finally {
+		reply = savedReply
+	}
+}
+
 describe('requestPairingCode', () => {
 	it.each([
 		{ label: 'requested code', creds: { pairingCode: 'ABCD1234' }, register: true },
@@ -129,11 +148,7 @@ describe('requestPairingCode', () => {
 		const id = register ? '15550000001@s.whatsapp.net' : '15550000001:1@s.whatsapp.net'
 		const { sock, teardown } = await setup({ ...creds, me: { id, name: 'Test' } })
 		try {
-			const [open] = sock.ws.listeners('open')
-			if (!open) throw new Error('Missing socket open handler')
-			const ready = open()
-			sock.ws.emit('frame', proto.HandshakeMessage.encode({ serverHello: {} }).finish())
-			await ready
+			await completeHandshake(sock)
 
 			const payload = encrypt.mock.lastCall?.[0]
 			if (!payload) throw new Error('Missing handshake payload')
@@ -145,9 +160,47 @@ describe('requestPairingCode', () => {
 		}
 	})
 
+	it('waits for Noise handshake completion and sends Android Chrome companion metadata', async () => {
+		const { sock, teardown } = await setup()
+		try {
+			const sent: BinaryNode[] = []
+			reply = node => {
+				sent.push(node)
+				if (node.tag === 'iq') {
+					return { tag: 'iq', attrs: { id: node.attrs.id!, type: 'result', from: 's.whatsapp.net' } }
+				}
+			}
+
+			const pendingCode = sock.requestPairingCode('15550000001', 'ABCD1234')
+			await new Promise(resolve => setTimeout(resolve, 20))
+			expect(sent).toHaveLength(0)
+
+			await completeHandshake(sock)
+			await expect(pendingCode).resolves.toBe('ABCD1234')
+
+			const hello = getBinaryNodeChild(sent.find(isCompanionHello), 'link_code_companion_reg')
+			expect(getBinaryNodeChildString(hello, 'companion_platform_id')).toBe('1')
+			expect(getBinaryNodeChildString(hello, 'companion_platform_display')).toBe('Chrome (Android)')
+		} finally {
+			await teardown()
+		}
+	})
+
+	it('rejects requestPairingCode if the socket closes before the handshake completes', async () => {
+		const { sock, teardown } = await setup()
+		try {
+			const pendingCode = sock.requestPairingCode('15550000001')
+			await sock.end(undefined)
+			await expect(pendingCode).rejects.toThrow('Connection closed before the WhatsApp handshake completed')
+		} finally {
+			await teardown()
+		}
+	})
+
 	it('acks a reference-only notification and sends companion_finish on primary_hello', async () => {
 		const { sock, logger, teardown } = await setup()
 		try {
+			await completeHandshake(sock)
 			const [handle] = sock.ws.listeners('CB:notification')
 			if (!handle) throw new Error('Missing notification handler')
 			const errors = jest.spyOn(logger, 'error')
@@ -215,6 +268,7 @@ describe('requestPairingCode', () => {
 				: undefined
 		const { sock, teardown } = await setup()
 		try {
+			await completeHandshake(sock)
 			const updates: unknown[] = []
 			sock.ev.on('creds.update', update => updates.push({ me: update.me, pairingCode: update.pairingCode }))
 			await expect(sock.requestPairingCode('15550000001')).rejects.toMatchObject({
@@ -247,6 +301,7 @@ describe('requestPairingCode', () => {
 				: undefined
 		const { sock, teardown } = await setup()
 		try {
+			await completeHandshake(sock)
 			await expect(sock.requestPairingCode('15550000001', 'ABCD1234')).resolves.toBe('ABCD1234')
 			expect(sock.authState.creds.me?.id).toBe('15550000001@s.whatsapp.net')
 			expect(sock.authState.creds.pairingCode).toBe('ABCD1234')
