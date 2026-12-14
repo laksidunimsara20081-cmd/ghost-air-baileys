@@ -2259,7 +2259,10 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 						}
 
 						if (unavailableType === 'view_once_unavailable_fanout') {
-							logger.info({ msgId: msg.key.id }, 'view-once message unavailable on this platform (non-Android companion)')
+							logger.info(
+								{ msgId: msg.key.id },
+								'view-once message unavailable on this platform (non-Android companion)'
+							)
 							msg.messageStubParameters = [...(msg.messageStubParameters || []), 'view_once_unavailable']
 							// Ask the sender's device directly via retry receipt; best-effort recovery for view-once media.
 							try {
