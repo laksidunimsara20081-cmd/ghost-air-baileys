@@ -273,7 +273,7 @@ describe('getUrlInfo request handling', () => {
 			callback: (res: unknown) => void
 		) => {
 			const req = Object.assign(new EventEmitter(), {
-				end: () => setImmediate(() => respond(req, callback as (res: PassThrough) => void))
+				end: () => setImmediate(() => respond(req, callback))
 			})
 			return req
 		}) as never)

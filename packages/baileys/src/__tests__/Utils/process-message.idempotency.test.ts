@@ -24,7 +24,7 @@ const silent = P({ level: 'silent' })
 
 const credsWithMe = (): AuthenticationCreds => ({
 	...initAuthCreds(),
-	me: { id: 'me@s.whatsapp.net' } as any
+	me: { id: 'me@s.whatsapp.net' }
 })
 
 const makeContext = (cache?: CacheStore) => {
@@ -82,10 +82,10 @@ describe('processMessage — idempotency guard (M8)', () => {
 
 		const msg = realMessage('msg-1')
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 		const emitsAfterFirst = emittedAll.length
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 
 		// The guard set the cache entry on the first pass.
 		const flag = await cache.get<boolean>('msg-1:sender@s.whatsapp.net')
@@ -105,10 +105,10 @@ describe('processMessage — idempotency guard (M8)', () => {
 		const cache = new NodeCache<boolean>({ stdTTL: 600, useClones: false }) as unknown as CacheStore
 		const { ctx, emittedAll } = makeContext(cache)
 
-		await processMessage(realMessage('msg-1'), ctx as any)
+		await processMessage(realMessage('msg-1'), ctx)
 		const afterFirst = emittedAll.length
 
-		await processMessage(realMessage('msg-2'), ctx as any)
+		await processMessage(realMessage('msg-2'), ctx)
 
 		expect(await cache.get<boolean>('msg-1:sender@s.whatsapp.net')).toBe(true)
 		expect(await cache.get<boolean>('msg-2:sender@s.whatsapp.net')).toBe(true)
@@ -122,7 +122,7 @@ describe('processMessage — idempotency guard (M8)', () => {
 	it('without the cache, no guard is applied (back-compat)', async () => {
 		const { ctx } = makeContext(undefined)
 		// Just verify the call doesn't throw with no cache supplied.
-		await expect(processMessage(realMessage('msg-1'), ctx as any)).resolves.toBeUndefined()
+		await expect(processMessage(realMessage('msg-1'), ctx)).resolves.toBeUndefined()
 	})
 
 	it('atomic check-and-set: two concurrent duplicates only fire the work once', async () => {
@@ -163,7 +163,7 @@ describe('processMessage — idempotency guard (M8)', () => {
 		// Baseline: one solo processMessage run produces some fixed
 		// number of emissions. Capture that to anchor the assertion.
 		const probeCtx = makeContext(slowCache)
-		await processMessage(realMessage('probe'), probeCtx.ctx as any)
+		await processMessage(realMessage('probe'), probeCtx.ctx)
 		const emitsPerSinglePass = probeCtx.emittedAll.length
 		expect(emitsPerSinglePass).toBeGreaterThan(0)
 
@@ -174,7 +174,7 @@ describe('processMessage — idempotency guard (M8)', () => {
 		// BOTH calls fall through to the body, producing ~2× the
 		// per-pass emit count. Post-fix the lock serializes them and
 		// only the first call's body runs.
-		await Promise.all([processMessage(msg, ctx as any), processMessage(msg, ctx as any)])
+		await Promise.all([processMessage(msg, ctx), processMessage(msg, ctx)])
 
 		expect(emittedAll.length).toBe(emitsPerSinglePass)
 	})
@@ -198,7 +198,7 @@ describe('processMessage — idempotency guard (M8)', () => {
 		}
 
 		const msg = realMessage('rollback-target')
-		await expect(processMessage(msg, ctx as any)).rejects.toThrow('synthetic post-set failure')
+		await expect(processMessage(msg, ctx)).rejects.toThrow('synthetic post-set failure')
 
 		// The marker MUST be gone — otherwise the redelivery path would skip.
 		const flag = await cache.get<boolean>('rollback-target:sender@s.whatsapp.net')

@@ -59,8 +59,8 @@ const makeParty = (side: 'alice' | 'bob' = 'bob') => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}

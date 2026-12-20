@@ -104,7 +104,7 @@ export const useMultiFileAuthState = async (
 	/** Narrow an unknown error to the standard Node fs `code` field. */
 	const errorCode = (error: unknown): string | undefined => {
 		if (typeof error === 'object' && error !== null && 'code' in error) {
-			const code = (error as { code: unknown }).code
+			const code = error.code
 			return typeof code === 'string' ? code : undefined
 		}
 
@@ -312,8 +312,8 @@ export const useMultiFileAuthState = async (
 								// `fromObject` is the protobuf codec's tolerant
 								// JSON-input parser; it accepts any plain object
 								// shape and validates field types internally.
-								// eslint-disable-next-line @typescript-eslint/no-explicit-any
-								value = proto.Message.AppStateSyncKeyData.fromObject(value as any)
+
+								value = proto.Message.AppStateSyncKeyData.fromObject(value)
 							}
 
 							if (value !== null && value !== undefined) {
@@ -382,8 +382,8 @@ export const useMultiFileAuthState = async (
 							// See `get` above for the rationale on the `as any` —
 							// protobuf's `fromObject` is a tolerant JSON-input
 							// parser that internally validates the shape.
-							// eslint-disable-next-line @typescript-eslint/no-explicit-any
-							value = proto.Message.AppStateSyncKeyData.fromObject(value as any)
+
+							value = proto.Message.AppStateSyncKeyData.fromObject(value)
 						}
 
 						if (value !== null && value !== undefined) {

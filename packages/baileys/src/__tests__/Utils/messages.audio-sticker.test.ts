@@ -88,7 +88,7 @@ describe('sending a sticker with sound', () => {
 
 	it('keeps mentions and quotes on the sticker', async () => {
 		const content = await generateWAMessageContent(
-			{ sticker: webp, sound: opus(1), contextInfo: { mentionedJid: ['2@s.whatsapp.net'] } } as any,
+			{ sticker: webp, sound: opus(1), contextInfo: { mentionedJid: ['2@s.whatsapp.net'] } },
 			options()
 		)
 		const quoted = {

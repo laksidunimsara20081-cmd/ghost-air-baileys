@@ -746,7 +746,7 @@ export const processGroupHistoryBundle = (
 		}
 
 		const t = toNumber(m.messageTimestamp)
-		if (isExpiredDisappearingMessage(m as WAMessage, now)) {
+		if (isExpiredDisappearingMessage(m, now)) {
 			continue
 		}
 
@@ -773,7 +773,7 @@ export const processGroupHistoryBundle = (
 
 		// WA Web does not read these keys from a bundle yet; rewritten so they point at the imported parents
 		const author = m.key?.fromMe ? bundleSender : participant
-		const pollAddOption = (m as GroupHistoryMessage).pollAddOption
+		const pollAddOption = m.pollAddOption
 		const rawPollKey = pollAddOption?.pollCreationMessageKey
 		// an ID-only poll key refers to the poll the list hangs off, which names the real author
 		const pollKey = rawPollKey

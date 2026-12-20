@@ -243,7 +243,7 @@ describe('snapshot session path', () => {
 
 		// Decrypting is half of it: the rebuilt session has to land, or the next
 		// message hits the same bad row and nothing was actually recovered.
-		const stored = bob.recorder.data['session']!['1111111111.0']
+		const stored = bob.recorder.data['session']['1111111111.0']
 		expect(stored).not.toEqual(corrupt)
 		if (!isLegacySessionRecord(stored)) throw new Error('Expected a rollback-compatible session')
 		expect(hasOpenLegacySession(stored)).toBe(true)

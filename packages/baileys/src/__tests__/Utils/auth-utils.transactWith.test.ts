@@ -130,8 +130,8 @@ describe('addTransactionCapability — transactWith', () => {
 		})
 
 		await keys.transactWith({ records: [{ type: 'session', id: 'a' }] }, async () => {
-			await keys.set({ session: { a: Buffer.from([1]) as any } })
-			await keys.set({ session: { a: Buffer.from([2]) as any } })
+			await keys.set({ session: { a: Buffer.from([1]) } })
+			await keys.set({ session: { a: Buffer.from([2]) } })
 		})
 
 		expect(setCalls).toHaveLength(1)
@@ -147,7 +147,7 @@ describe('addTransactionCapability — transactWith', () => {
 
 		await expect(
 			keys.transactWith({ records: [{ type: 'session', id: 'a' }] }, async () => {
-				await keys.set({ session: { a: Buffer.from([1]) as any } })
+				await keys.set({ session: { a: Buffer.from([1]) } })
 				throw new Error('boom')
 			})
 		).rejects.toThrow('boom')
@@ -221,10 +221,10 @@ describe('addTransactionCapability — transactWith', () => {
 				},
 				async () => {
 					await keys.transactWith({ records: [{ type: 'session', id: 'a' }] }, async () => {
-						await keys.set({ session: { a: Buffer.from([1]) as any } })
+						await keys.set({ session: { a: Buffer.from([1]) } })
 					})
 					await keys.transactWith({ records: [{ type: 'session', id: 'b' }] }, async () => {
-						await keys.set({ session: { b: Buffer.from([2]) as any } })
+						await keys.set({ session: { b: Buffer.from([2]) } })
 					})
 				}
 			)
@@ -257,7 +257,7 @@ describe('addTransactionCapability — transactWith', () => {
 				void (async () => {
 					try {
 						await delay(20)
-						await keys.set({ session: { a: Buffer.from([0xff]) as any } })
+						await keys.set({ session: { a: Buffer.from([0xff]) } })
 					} catch (err) {
 						detachedErr = err
 					} finally {
@@ -267,7 +267,7 @@ describe('addTransactionCapability — transactWith', () => {
 					}
 				})()
 
-				await keys.set({ session: { a: Buffer.from([0x01]) as any } })
+				await keys.set({ session: { a: Buffer.from([0x01]) } })
 			})
 
 			await detached

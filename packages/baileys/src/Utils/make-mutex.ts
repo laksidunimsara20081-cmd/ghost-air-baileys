@@ -89,5 +89,5 @@ export const makeKeyedMutex = (): KeyedMutex => {
 			return runKeyed(keyOrTask, task!)
 		},
 		exclusive: runExclusive
-	} as KeyedMutex
+	}
 }

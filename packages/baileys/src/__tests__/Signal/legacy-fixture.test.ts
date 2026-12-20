@@ -71,9 +71,9 @@ const makeStore = (seed: Record<string, Record<string, unknown>>) => {
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
 					if (value === null) {
-						delete data[type]![id]
+						delete data[type][id]
 					} else {
-						data[type]![id] = value
+						data[type][id] = value
 					}
 				}
 			}
@@ -84,7 +84,7 @@ const makeStore = (seed: Record<string, Record<string, unknown>>) => {
 }
 
 const makeParty = (side: 'alice' | 'bob') => {
-	const { store, data } = makeStore(fixture[side].store as never)
+	const { store, data } = makeStore(fixture[side].store)
 	const auth: SignalAuthState = {
 		creds: revive(fixture[side].creds) as never,
 		keys: addTransactionCapability(store, logger, { maxCommitRetries: 1, delayBetweenTriesMs: 1 })

@@ -36,8 +36,8 @@ const makeParty = () => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}
@@ -127,7 +127,7 @@ const establish = async (alice: ReturnType<typeof makeParty>, bob: ReturnType<ty
 				publicKey: generateSignalPubKey(bob.creds.signedPreKey.keyPair.public),
 				signature: bob.creds.signedPreKey.signature
 			}
-		} as never
+		}
 	})
 }
 
@@ -159,7 +159,7 @@ describe('outbound counters across operations', () => {
 			const message = await alice.repository.encryptMessage({ jid: bobJid, data: Buffer.from(`m${index}`) })
 			const plaintext = await bob.repository.decryptMessage({
 				jid: aliceJid,
-				type: message.type as 'msg' | 'pkmsg',
+				type: message.type,
 				ciphertext: message.ciphertext
 			})
 			expect(Buffer.from(plaintext).toString()).toBe(`m${index}`)
@@ -184,7 +184,7 @@ describe('outbound counters across operations', () => {
 		const skdm = await alice.repository.getSenderKeyDistributionMessage({ group: groupJid, meId: aliceJid })
 		await bob.repository.processSenderKeyDistributionMessage({
 			authorJid: aliceJid,
-			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm } as never
+			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm }
 		})
 
 		for (let index = 0; index < 6; index++) {
@@ -216,7 +216,7 @@ describe('outbound counters across operations', () => {
 			const message = await alice.repository.encryptMessage({ jid: bobJid, data: Buffer.from(`m${index}`) })
 			await bob.repository.decryptMessage({
 				jid: aliceJid,
-				type: message.type as 'msg' | 'pkmsg',
+				type: message.type,
 				ciphertext: message.ciphertext
 			})
 		}

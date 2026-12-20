@@ -35,8 +35,8 @@ const makeRepository = () => {
 			for (const type of Object.keys(update)) {
 				data[type] ||= {}
 				for (const [id, value] of Object.entries(update[type as keyof SignalDataSet]!)) {
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}

@@ -43,8 +43,8 @@ const makeMemoryKeyStore = (): SignalKeyStore => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}
@@ -87,7 +87,7 @@ describe('session updates inside nested transactions', () => {
 	const establish = async () => {
 		const alice = makeParty()
 		const bob = makeParty()
-		await alice.repository.injectE2ESession({ jid: bobJid, session: (await bundleOf(bob, 1)) as never })
+		await alice.repository.injectE2ESession({ jid: bobJid, session: await bundleOf(bob, 1) })
 
 		const opener = await alice.repository.encryptMessage({ jid: bobJid, data: Buffer.from('open') })
 		await bob.repository.decryptMessage({ jid: aliceJid, type: opener.type, ciphertext: opener.ciphertext })

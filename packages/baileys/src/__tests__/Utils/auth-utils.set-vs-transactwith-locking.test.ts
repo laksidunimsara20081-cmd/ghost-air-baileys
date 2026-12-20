@@ -91,7 +91,7 @@ describe('non-tx set ↔ transactWith mutual exclusion on the same record', () =
 		// the post-fix `session:jid` shape (serial).
 		const tx = keys.transactWith({ records: [{ type: 'session', id: jid }] }, async () => {
 			// Inside work: queue the write into the in-tx mutations.
-			await keys.set({ session: { [jid]: Buffer.from([0x01]) as any } })
+			await keys.set({ session: { [jid]: Buffer.from([0x01]) } })
 		})
 
 		// Tiny head start so the transactWith has time to acquire its lock
@@ -102,7 +102,7 @@ describe('non-tx set ↔ transactWith mutual exclusion on the same record', () =
 		// disjoint `__type__:session` lock and call `state.set` immediately,
 		// producing an overlap. Post-fix it must queue behind the
 		// transactWith's `session:jid` lock.
-		const nonTx = keys.set({ session: { [jid]: Buffer.from([0x02]) as any } })
+		const nonTx = keys.set({ session: { [jid]: Buffer.from([0x02]) } })
 
 		await Promise.all([tx, nonTx])
 
@@ -125,12 +125,12 @@ describe('non-tx set ↔ transactWith mutual exclusion on the same record', () =
 		// records, so they should NOT serialize against each other.
 		const tx = keys.transactWith({ records: [{ type: 'session', id: 'a' }] }, async () => {
 			await delay(30)
-			await keys.set({ session: { a: Buffer.from([0x01]) as any } })
+			await keys.set({ session: { a: Buffer.from([0x01]) } })
 		})
 
 		await delay(5)
 
-		const nonTx = keys.set({ session: { b: Buffer.from([0x02]) as any } })
+		const nonTx = keys.set({ session: { b: Buffer.from([0x02]) } })
 
 		await Promise.all([tx, nonTx])
 

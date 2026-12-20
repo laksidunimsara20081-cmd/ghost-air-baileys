@@ -18,7 +18,7 @@ describe('group_history_toggle app state', () => {
 	it('builds the WA Web mutation: regular_low, index [group_history_toggle, jid], version 1', () => {
 		const patch = chatModificationToAppPatch({ groupHistoryToggle: true }, GROUP)
 		expect(patch).toMatchObject({ index: ['group_history_toggle', GROUP], type: 'regular_low', apiVersion: 1 })
-		expect((patch.syncAction as SyncActionValueWithGroupHistoryToggle).groupHistoryToggleAction).toEqual({
+		expect(patch.syncAction.groupHistoryToggleAction).toEqual({
 			groupHistoryToggleMode: 1
 		})
 	})
@@ -29,7 +29,7 @@ describe('group_history_toggle app state', () => {
 			value: {
 				timestamp: 123,
 				groupHistoryToggleAction: { groupHistoryToggleMode: 2 }
-			} as SyncActionValueWithGroupHistoryToggle,
+			},
 			padding: new Uint8Array(0),
 			version: 1
 		})
@@ -50,7 +50,7 @@ describe('group_history_toggle app state', () => {
 		[false, 2]
 	])('survives an encrypted patch and is emitted as chats.update (toggle %s)', async (toggle, mode) => {
 		const patchCreate = chatModificationToAppPatch({ groupHistoryToggle: toggle }, GROUP)
-		expect((patchCreate.syncAction as SyncActionValueWithGroupHistoryToggle).groupHistoryToggleAction).toEqual({
+		expect(patchCreate.syncAction.groupHistoryToggleAction).toEqual({
 			groupHistoryToggleMode: mode
 		})
 		const encoded = await encodeSyncdPatch(patchCreate, keyId, newLTHashState(), async () => key)
@@ -84,7 +84,7 @@ describe('group_history_toggle app state', () => {
 
 	it('keeps a negative version', () => {
 		const bytes = encodeSyncActionData({
-			value: { groupHistoryToggleAction: { groupHistoryToggleMode: 1 } } as SyncActionValueWithGroupHistoryToggle,
+			value: { groupHistoryToggleAction: { groupHistoryToggleMode: 1 } },
 			version: -1
 		})
 		expect(proto.SyncActionData.decode(bytes).version).toBe(-1)
@@ -113,7 +113,7 @@ describe('group_history_toggle app state', () => {
 		processSyncAction(
 			{
 				syncAction: {
-					value: { groupHistoryToggleAction: { groupHistoryToggleMode: 1 } } as SyncActionValueWithGroupHistoryToggle
+					value: { groupHistoryToggleAction: { groupHistoryToggleMode: 1 } }
 				},
 				index: ['group_history_toggle', GROUP]
 			},

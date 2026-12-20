@@ -63,9 +63,9 @@ const makeMemoryKeyStore = (seed: { [type: string]: { [id: string]: unknown } } 
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
 					if (value === null) {
-						delete data[type]![id]
+						delete data[type][id]
 					} else {
-						data[type]![id] = value
+						data[type][id] = value
 					}
 				}
 			}
@@ -246,8 +246,8 @@ describe('repository on a pre-WASM auth state', () => {
 
 		expect(result.migrated).toBe(0)
 		// The LID row must still hold the newer session, byte for byte.
-		expect(sessionIdentity(data.session![lidAddr])).toEqual(sessionIdentity(newer))
-		expect(data.session![addr]).toBeDefined()
+		expect(sessionIdentity(data.session[lidAddr])).toEqual(sessionIdentity(newer))
+		expect(data.session[addr]).toBeDefined()
 	})
 
 	it('migrates a post-upgrade PN session when the LID key is free', async () => {
@@ -261,8 +261,8 @@ describe('repository on a pre-WASM auth state', () => {
 		const result = await repository.migrateSession(pnJid, lidJid)
 
 		expect(result.migrated).toBe(1)
-		expect(data.session![lidAddr]).toBeDefined()
-		expect(data.session![addr]).toBeUndefined()
+		expect(data.session[lidAddr]).toBeDefined()
+		expect(data.session[addr]).toBeUndefined()
 	})
 
 	it('migrates a device-99 session stored under the hosted address', async () => {
@@ -280,8 +280,8 @@ describe('repository on a pre-WASM auth state', () => {
 
 		expect(result.migrated).toBe(1)
 		// The row moves to the hosted-LID address and the source is cleared.
-		expect(data.session![`18000000000003_${WAJIDDomains.HOSTED_LID}.99`]).toBeDefined()
-		expect(data.session![hostedAddr]).toBeUndefined()
+		expect(data.session[`18000000000003_${WAJIDDomains.HOSTED_LID}.99`]).toBeDefined()
+		expect(data.session[hostedAddr]).toBeUndefined()
 	})
 
 	it('migrates a device-99 session stored under the plain address', async () => {
@@ -297,10 +297,10 @@ describe('repository on a pre-WASM auth state', () => {
 		const result = await repository.migrateSession(pnJid, lidJid)
 
 		expect(result.migrated).toBe(1)
-		expect(sessionIdentity(data.session![`18000000000004_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
+		expect(sessionIdentity(data.session[`18000000000004_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
 			sessionIdentity(pnBytes)
 		)
-		expect(data.session![plainAddr]).toBeUndefined()
+		expect(data.session[plainAddr]).toBeUndefined()
 	})
 
 	it('keeps one device-99 row when both address shapes hold a session', async () => {
@@ -319,12 +319,12 @@ describe('repository on a pre-WASM auth state', () => {
 
 		expect(result.migrated).toBe(1)
 		// The hosted row is the shape written today, so it is the one that moves.
-		expect(sessionIdentity(data.session![`18000000000005_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
+		expect(sessionIdentity(data.session[`18000000000005_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
 			sessionIdentity(hostedBytes)
 		)
-		expect(data.session![hostedAddr]).toBeUndefined()
+		expect(data.session[hostedAddr]).toBeUndefined()
 		// The other row is left alone rather than deleted along with it.
-		expect(data.session![plainAddr]).toBeDefined()
+		expect(data.session[plainAddr]).toBeDefined()
 	})
 
 	it('picks the open device-99 row when the hosted one is closed', async () => {
@@ -342,12 +342,12 @@ describe('repository on a pre-WASM auth state', () => {
 		const result = await repository.migrateSession(pnJid, lidJid)
 
 		expect(result.migrated).toBe(1)
-		expect(sessionIdentity(data.session![`18000000000006_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
+		expect(sessionIdentity(data.session[`18000000000006_${WAJIDDomains.HOSTED_LID}.99`])).toEqual(
 			sessionIdentity(liveBytes)
 		)
-		expect(data.session![plainAddr]).toBeUndefined()
+		expect(data.session[plainAddr]).toBeUndefined()
 		// The closed row is left behind rather than migrated.
-		expect(data.session![hostedAddr]).toBeDefined()
+		expect(data.session[hostedAddr]).toBeDefined()
 	})
 
 	it('does not migrate a legacy record whose states are all closed', async () => {

@@ -32,9 +32,9 @@ const makeMemoryKeyStore = (): SignalKeyStore => {
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
 					if (value === null) {
-						delete data[type]![id]
+						delete data[type][id]
 					} else {
-						data[type]![id] = value
+						data[type][id] = value
 					}
 				}
 			}
@@ -85,7 +85,7 @@ describe('decryptMessage duplicate handling', () => {
 					publicKey: generateSignalPubKey(bob.auth.creds.signedPreKey.keyPair.public),
 					signature: bob.auth.creds.signedPreKey.signature
 				}
-			} as never
+			}
 		})
 
 		return { alice, bob }

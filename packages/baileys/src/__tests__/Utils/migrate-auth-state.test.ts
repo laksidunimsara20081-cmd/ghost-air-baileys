@@ -33,15 +33,15 @@ describe('migrateAuthState — multi-file → SQLite', () => {
 		// just plain Buffer/object values like the other types.
 		await src.state.keys.set({
 			'pre-key': {
-				'1': { public: Buffer.from([0x11]), private: Buffer.from([0x12]) } as any,
-				'2': { public: Buffer.from([0x21]), private: Buffer.from([0x22]) } as any
+				'1': { public: Buffer.from([0x11]), private: Buffer.from([0x12]) },
+				'2': { public: Buffer.from([0x21]), private: Buffer.from([0x22]) }
 			},
 			session: {
-				'peer-a@s.whatsapp.net': Buffer.from([0xa1]) as any,
-				'peer-b@s.whatsapp.net': Buffer.from([0xa2]) as any
+				'peer-a@s.whatsapp.net': Buffer.from([0xa1]),
+				'peer-b@s.whatsapp.net': Buffer.from([0xa2])
 			},
 			'identity-key': {
-				'peer-a@s.whatsapp.net': Buffer.from([0xb1]) as any
+				'peer-a@s.whatsapp.net': Buffer.from([0xb1])
 			},
 			'app-state-sync-key': {
 				'key-id-1': {
@@ -88,9 +88,9 @@ describe('migrateAuthState — multi-file → SQLite', () => {
 
 		await src.state.keys.set({
 			session: {
-				'peer-a@s.whatsapp.net': Buffer.from([0x01]) as any,
-				'peer-b@s.whatsapp.net': Buffer.from([0x02]) as any,
-				'peer-c@s.whatsapp.net': Buffer.from([0x03]) as any
+				'peer-a@s.whatsapp.net': Buffer.from([0x01]),
+				'peer-b@s.whatsapp.net': Buffer.from([0x02]),
+				'peer-c@s.whatsapp.net': Buffer.from([0x03])
 			}
 		})
 
@@ -104,7 +104,7 @@ describe('migrateAuthState — multi-file → SQLite', () => {
 		// migrated records should be skipped; only the new one is copied.
 		await src.state.keys.set({
 			session: {
-				'peer-d@s.whatsapp.net': Buffer.from([0x04]) as any
+				'peer-d@s.whatsapp.net': Buffer.from([0x04])
 			}
 		})
 
@@ -138,7 +138,7 @@ describe('migrateAuthState — multi-file → SQLite', () => {
 			}
 		}
 		const dst = await useSqliteAuthState({ dbPath: ':memory:' })
-		await expect(migrateAuthState({ from: noListSrc as any, to: dst.state })).rejects.toThrow(/list\(type\)/)
+		await expect(migrateAuthState({ from: noListSrc, to: dst.state })).rejects.toThrow(/list\(type\)/)
 		dst.close()
 	})
 })

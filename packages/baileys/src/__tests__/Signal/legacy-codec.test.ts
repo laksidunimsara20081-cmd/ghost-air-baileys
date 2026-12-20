@@ -50,8 +50,8 @@ const makeStore = (seed: Record<string, Record<string, unknown>>) => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}
@@ -78,7 +78,7 @@ const legacyBobSession = fixture.bob.store.session['5511900000001.0'] as unknown
 const { aliceJid } = fixture.jids
 
 const importBobSession = () =>
-	importLegacySessionRecordV1(toTypedRecord(legacyBobSession as never), {
+	importLegacySessionRecordV1(toTypedRecord(legacyBobSession), {
 		identityKey: generateSignalPubKey(bobCreds.signedIdentityKey.public),
 		registrationId: bobCreds.registrationId
 	})
@@ -159,7 +159,7 @@ describe('legacy session codec', () => {
 		const projection = projectLegacySessionRecordV1(first)
 		if (projection.status !== 'projected') throw new Error('expected a projectable record')
 
-		const second = importLegacySessionRecordV1(toTypedRecord(fromTypedRecord(projection.record) as never), {
+		const second = importLegacySessionRecordV1(toTypedRecord(fromTypedRecord(projection.record)), {
 			identityKey: generateSignalPubKey(bobCreds.signedIdentityKey.public),
 			registrationId: bobCreds.registrationId
 		})
@@ -190,11 +190,11 @@ describe('pre-v1 legacy records', () => {
 		const record = preV1()
 
 		expect(Object.values(record._sessions)[0]!.registrationId).toBeUndefined()
-		expect(hasOpenLegacySession(record as never)).toBe(true)
+		expect(hasOpenLegacySession(record)).toBe(true)
 	})
 
 	it('imports it instead of reporting no session', () => {
-		const bytes = importLegacySessionRecordV1(toTypedRecord(preV1() as never), {
+		const bytes = importLegacySessionRecordV1(toTypedRecord(preV1()), {
 			identityKey: generateSignalPubKey(bobCreds.signedIdentityKey.public),
 			registrationId: bobCreds.registrationId
 		})

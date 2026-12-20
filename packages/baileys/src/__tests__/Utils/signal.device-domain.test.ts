@@ -13,8 +13,7 @@ describe('extractDeviceJids device domains', () => {
 	const meJid = '5511900000000:0@s.whatsapp.net'
 	const meLid = '99999999999999:0@lid'
 
-	const userWith = (id: string, deviceList: unknown[]): USyncQueryResultList =>
-		({ id, devices: { deviceList } }) as unknown as USyncQueryResultList
+	const userWith = (id: string, deviceList: unknown[]): USyncQueryResultList => ({ id, devices: { deviceList } })
 
 	it('keeps a plain device on the default domain', () => {
 		const result = extractDeviceJids(

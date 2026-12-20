@@ -31,8 +31,8 @@ const makeParty = () => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}
@@ -77,7 +77,7 @@ describe('group sender keys', () => {
 		const skdm = await alice.repository.getSenderKeyDistributionMessage({ group: groupJid, meId: aliceJid })
 		await bob.repository.processSenderKeyDistributionMessage({
 			authorJid: aliceJid,
-			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm } as never
+			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm }
 		})
 
 		const sent = await alice.repository.encryptGroupMessage({
@@ -101,7 +101,7 @@ describe('group sender keys', () => {
 		const skdm = await alice.repository.getSenderKeyDistributionMessage({ group: groupJid, meId: aliceJid })
 		await bob.repository.processSenderKeyDistributionMessage({
 			authorJid: aliceJid,
-			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm } as never
+			item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm }
 		})
 
 		// A store that round-trips its rows through BufferJSON writes every
@@ -146,7 +146,7 @@ describe('group sender keys', () => {
 			const skdm = await sender.repository.getSenderKeyDistributionMessage({ group: groupJid, meId: aliceJid })
 			await bob.repository.processSenderKeyDistributionMessage({
 				authorJid: aliceJid,
-				item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm } as never
+				item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm }
 			})
 		}
 
@@ -177,7 +177,7 @@ describe('group sender keys', () => {
 			const skdm = await from.repository.getSenderKeyDistributionMessage({ group: groupJid, meId: jid })
 			await other.repository.processSenderKeyDistributionMessage({
 				authorJid: jid,
-				item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm } as never
+				item: { groupId: groupJid, axolotlSenderKeyDistributionMessage: skdm }
 			})
 
 			const sent = await from.repository.encryptGroupMessage({

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals'
 import { proto } from 'protococktail'
 import { AbstractSocketClient } from '../../Socket/Client/types'
-import type { AuthenticationCreds } from '../../Types'
+import type { AuthenticationCreds, SocketConfig, WABrowserDescription } from '../../Types'
 import type { BinaryNode } from '../../WABinary'
 import {
 	decodeBinaryNode,
@@ -86,7 +86,7 @@ const isCompanionHello = (node: BinaryNode) =>
 	node.content[0]?.tag === 'link_code_companion_reg' &&
 	node.content[0].attrs.stage === 'companion_hello'
 
-const setup = async (creds: Partial<AuthenticationCreds> = {}) => {
+const setup = async (creds: Partial<AuthenticationCreds> = {}, config: Partial<SocketConfig> = {}) => {
 	const { state, clear } = await makeSession()
 	Object.assign(state.creds, creds)
 	encrypt.mockClear()
@@ -95,7 +95,8 @@ const setup = async (creds: Partial<AuthenticationCreds> = {}) => {
 		...DEFAULT_CONNECTION_CONFIG,
 		logger,
 		auth: state,
-		defaultQueryTimeoutMs: 2_000
+		defaultQueryTimeoutMs: 2_000,
+		...config
 	})
 	deliver = frames => {
 		nextFrames = frames
@@ -155,43 +156,6 @@ describe('requestPairingCode', () => {
 			const client = proto.ClientPayload.decode(payload)
 			expect(Boolean(client.devicePairingData)).toBe(register)
 			expect(client.passive).toBe(!register)
-		} finally {
-			await teardown()
-		}
-	})
-
-	it('waits for Noise handshake completion and sends Android Chrome companion metadata', async () => {
-		const { sock, teardown } = await setup()
-		try {
-			const sent: BinaryNode[] = []
-			reply = node => {
-				sent.push(node)
-				if (node.tag === 'iq') {
-					return { tag: 'iq', attrs: { id: node.attrs.id!, type: 'result', from: 's.whatsapp.net' } }
-				}
-			}
-
-			const pendingCode = sock.requestPairingCode('15550000001', 'ABCD1234')
-			await new Promise(resolve => setTimeout(resolve, 20))
-			expect(sent).toHaveLength(0)
-
-			await completeHandshake(sock)
-			await expect(pendingCode).resolves.toBe('ABCD1234')
-
-			const hello = getBinaryNodeChild(sent.find(isCompanionHello), 'link_code_companion_reg')
-			expect(getBinaryNodeChildString(hello, 'companion_platform_id')).toBe('1')
-			expect(getBinaryNodeChildString(hello, 'companion_platform_display')).toBe('Chrome (Android)')
-		} finally {
-			await teardown()
-		}
-	})
-
-	it('rejects requestPairingCode if the socket closes before the handshake completes', async () => {
-		const { sock, teardown } = await setup()
-		try {
-			const pendingCode = sock.requestPairingCode('15550000001')
-			await sock.end(undefined)
-			await expect(pendingCode).rejects.toThrow('Connection closed before the WhatsApp handshake completed')
 		} finally {
 			await teardown()
 		}
@@ -305,6 +269,67 @@ describe('requestPairingCode', () => {
 			await expect(sock.requestPairingCode('15550000001', 'ABCD1234')).resolves.toBe('ABCD1234')
 			expect(sock.authState.creds.me?.id).toBe('15550000001@s.whatsapp.net')
 			expect(sock.authState.creds.pairingCode).toBe('ABCD1234')
+		} finally {
+			await teardown()
+		}
+	})
+
+	it.each<[WABrowserDescription, string, string]>([
+		[['My App', 'Chrome', '1.0.0'], '1', 'Chrome (Mac OS)'],
+		[['Ubuntu', 'My App', '22.04.4'], '1', 'Chrome (Ubuntu)'],
+		[['Ubuntu', 'constructor', '22.04.4'], '1', 'Chrome (Ubuntu)'],
+		[['Windows', 'Firefox', '10.0.22631'], '3', 'Firefox (Windows)'],
+		[['Mac OS', 'Desktop', '14.4.1'], '7', 'Desktop (Mac OS)'],
+		[['Chrome', 'Android', ''], '1', 'Chrome (Android)'],
+		[['Chrome', 'Android', '15'], '1', 'Chrome (Android)'],
+		[['Chrome', 'Android Business', '15'], '1', 'Chrome (Android)']
+	])('asks for a code as %j with a platform WhatsApp accepts', async (browser, id, display) => {
+		let hello: BinaryNode | undefined
+		reply = request => {
+			if (!isCompanionHello(request)) return
+			hello = getBinaryNodeChild(request, 'link_code_companion_reg')
+			return { tag: 'iq', attrs: { id: request.attrs.id!, type: 'result', from: 's.whatsapp.net' } }
+		}
+
+		const { sock, teardown } = await setup({}, { browser })
+		try {
+			await completeHandshake(sock)
+			await sock.requestPairingCode('15550000001')
+			expect(getBinaryNodeChildString(hello, 'companion_platform_id')).toBe(id)
+			expect(getBinaryNodeChildString(hello, 'companion_platform_display')).toBe(display)
+		} finally {
+			await teardown()
+		}
+	})
+
+	it('waits for Noise handshake completion before sending companion_hello', async () => {
+		const { sock, teardown } = await setup()
+		try {
+			const sent: BinaryNode[] = []
+			reply = node => {
+				sent.push(node)
+				if (node.tag === 'iq') {
+					return { tag: 'iq', attrs: { id: node.attrs.id!, type: 'result', from: 's.whatsapp.net' } }
+				}
+			}
+
+			const pendingCode = sock.requestPairingCode('15550000001', 'ABCD1234')
+			await new Promise(resolve => setTimeout(resolve, 20))
+			expect(sent).toHaveLength(0)
+
+			await completeHandshake(sock)
+			await expect(pendingCode).resolves.toBe('ABCD1234')
+		} finally {
+			await teardown()
+		}
+	})
+
+	it('rejects requestPairingCode if the socket closes before the handshake completes', async () => {
+		const { sock, teardown } = await setup()
+		try {
+			const pendingCode = sock.requestPairingCode('15550000001')
+			await sock.end(undefined)
+			await expect(pendingCode).rejects.toThrow('Connection closed before the WhatsApp handshake completed')
 		} finally {
 			await teardown()
 		}

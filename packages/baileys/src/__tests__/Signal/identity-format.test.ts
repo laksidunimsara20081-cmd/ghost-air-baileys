@@ -21,8 +21,8 @@ const mk = () => {
 				const bk = u[t as keyof SignalDataSet]!
 				for (const i of Object.keys(bk)) {
 					const v = (bk as Record<string, unknown>)[i]
-					if (v === null) delete data[t]![i]
-					else data[t]![i] = v
+					if (v === null) delete data[t][i]
+					else data[t][i] = v
 				}
 			}
 		}

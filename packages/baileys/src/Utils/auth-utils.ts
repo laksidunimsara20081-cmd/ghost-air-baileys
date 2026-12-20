@@ -351,7 +351,7 @@ export const addTransactionCapability = (
 
 				await locks.withLocks(lockRefs, async () => {
 					if ('pre-key' in data) {
-						await preKeyManager.validateDeletions(data, 'pre-key' as keyof SignalDataTypeMap)
+						await preKeyManager.validateDeletions(data, 'pre-key')
 					}
 
 					// `validateDeletions` may have emptied the pre-key bucket

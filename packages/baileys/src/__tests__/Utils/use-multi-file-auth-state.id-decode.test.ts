@@ -38,8 +38,8 @@ describe('useMultiFileAuthState — list/listIds id decoding', () => {
 		const { state } = await useMultiFileAuthState(dir)
 
 		const senderKeyId = '15551234567-1700000000@g.us::15559999999.0'
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		await state.keys.set({ 'sender-key': { [senderKeyId]: Buffer.from([1, 2, 3]) as any } })
+
+		await state.keys.set({ 'sender-key': { [senderKeyId]: Buffer.from([1, 2, 3]) } })
 
 		const enumerated: string[] = []
 		for await (const id of state.keys.listIds!('sender-key')) enumerated.push(id)
@@ -61,8 +61,7 @@ describe('useMultiFileAuthState — list/listIds id decoding', () => {
 		const keyId = 'aB/cD=='
 		await state.keys.set({
 			'app-state-sync-key': {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				[keyId]: { keyData: Buffer.from([9, 9, 9]) } as any
+				[keyId]: { keyData: Buffer.from([9, 9, 9]) }
 			}
 		})
 
@@ -81,8 +80,7 @@ describe('useMultiFileAuthState — list/listIds id decoding', () => {
 		// id spaces that actually need it.
 		await state.keys.set({
 			tctoken: {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				__index: { token: Buffer.from([0xaa]) } as any
+				__index: { token: Buffer.from([0xaa]) }
 			}
 		})
 

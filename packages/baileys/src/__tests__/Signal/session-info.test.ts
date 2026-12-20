@@ -31,9 +31,9 @@ const makeMemoryKeyStore = (): SignalKeyStore => {
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
 					if (value === null) {
-						delete data[type]![id]
+						delete data[type][id]
 					} else {
-						data[type]![id] = value
+						data[type][id] = value
 					}
 				}
 			}
@@ -82,7 +82,7 @@ describe('getSessionInfo', () => {
 					publicKey: peerSignedPreKey.keyPair.pubKey,
 					signature: peerSignedPreKey.signature
 				}
-			} as never
+			}
 		})
 
 		return { repository, peer }

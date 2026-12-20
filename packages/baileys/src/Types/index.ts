@@ -12,6 +12,9 @@ export * from './Product'
 export * from './Call'
 export * from './Signal'
 export * from './Mex'
+export * from './Label'
+export * from './LabelAssociation'
+export * from './Username'
 
 import type { AuthenticationState } from './Auth'
 import type { SocketConfig } from './Socket'
@@ -24,8 +27,10 @@ export type BrowsersMap = {
 	baileys(browser: string): [string, string, string]
 	windows(browser: string): [string, string, string]
 	android(browser: string): [string, string, string]
-	/** Android phone mode for view-once message compatibility */
-	androidPhone(browser: string): [string, string, string]
+	/** Android phone mode for view-once message compatibility (WhatsApp Messenger) */
+	androidPhone(browser: string, isBusiness?: boolean): [string, string, string]
+	/** Android Business phone mode for view-once compatibility with WhatsApp Business */
+	androidBusiness(browser: string): [string, string, string]
 	appropriate(browser: string): [string, string, string]
 }
 

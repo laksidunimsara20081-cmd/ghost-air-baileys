@@ -65,9 +65,9 @@ async function snapshotPage(patches: proto.ISyncdPatch[]) {
 	const mediaKey = Buffer.alloc(32, 9)
 	const { cipherKey, iv, macKey } = await getMediaKeys(mediaKey, 'md-app-state')
 	const plain = proto.SyncdSnapshot.encode({ version, keyId, mac, records }).finish()
-	const cipher = createCipheriv('aes-256-cbc', cipherKey!, iv!)
+	const cipher = createCipheriv('aes-256-cbc', cipherKey, iv)
 	const enc = Buffer.concat([cipher.update(plain), cipher.final()])
-	const body = Buffer.concat([enc, hmacSign(Buffer.concat([iv!, enc]), macKey!).subarray(0, 10)])
+	const body = Buffer.concat([enc, hmacSign(Buffer.concat([iv, enc]), macKey!).subarray(0, 10)])
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(new Uint8Array(body)))
 	cleanup.push(() => {
 		jest.restoreAllMocks()

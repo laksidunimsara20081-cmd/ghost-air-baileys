@@ -20,7 +20,7 @@ const silent = P({ level: 'silent' })
 
 const credsWithMe = (): AuthenticationCreds => ({
 	...initAuthCreds(),
-	me: { id: 'me@s.whatsapp.net' } as any
+	me: { id: 'me@s.whatsapp.net' }
 })
 
 const makeContext = () => {
@@ -71,7 +71,7 @@ describe('processMessage — protocolMessage guard (regression for blanket fromM
 		const { ctx, updates } = makeContext()
 		const msg = inbound('msg-1', false, protocolMessage(proto.Message.ProtocolMessage.Type.REVOKE))
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 
 		expect(updates).toHaveLength(1)
 		expect(updates[0][0].update.messageStubType).toBeDefined()
@@ -86,7 +86,7 @@ describe('processMessage — protocolMessage guard (regression for blanket fromM
 			protocolMessage(proto.Message.ProtocolMessage.Type.MESSAGE_EDIT, { editedMessage })
 		)
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 
 		expect(updates).toHaveLength(1)
 		expect(updates[0][0].update.message?.editedMessage).toBeDefined()
@@ -98,13 +98,13 @@ describe('processMessage — protocolMessage guard (regression for blanket fromM
 			'msg-3',
 			false,
 			protocolMessage(proto.Message.ProtocolMessage.Type.HISTORY_SYNC_NOTIFICATION, {
-				historySyncNotification: {} as any
+				historySyncNotification: {}
 			})
 		)
 
 		// Should NOT throw / NOT process the history sync. processedHistoryMessages stays empty.
 		const credsBefore = ctx.creds.processedHistoryMessages?.length ?? 0
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 		expect(ctx.creds.processedHistoryMessages?.length ?? 0).toBe(credsBefore)
 	})
 
@@ -129,11 +129,11 @@ describe('processMessage — protocolMessage guard (regression for blanket fromM
 			'msg-4',
 			false,
 			protocolMessage(proto.Message.ProtocolMessage.Type.APP_STATE_SYNC_KEY_SHARE, {
-				appStateSyncKeyShare: { keys: [] } as any
+				appStateSyncKeyShare: { keys: [] }
 			})
 		)
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 
 		// No creds.update fired — the spoofed key share was rejected.
 		expect(credUpdates.filter(u => u.myAppStateKeyId !== undefined)).toHaveLength(0)

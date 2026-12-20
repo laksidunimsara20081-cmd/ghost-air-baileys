@@ -31,7 +31,7 @@ describe('jidToSignalProtocolAddress', () => {
 		}
 		// Only the address helpers are exercised here, so the store side is a stub
 		// rather than a full SignalKeyStoreWithTransaction.
-	} as unknown as SignalAuthState
+	}
 
 	const repository = makeLibSignalRepository(mockAuth, logger)
 

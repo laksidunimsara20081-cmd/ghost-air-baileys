@@ -18,14 +18,20 @@ const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
 	// delivers view-once media only to a device it recognises as mobile,
 	// so device must be 'Android' for view-once — while osVersion/osBuildNumber
 	// stay generic '0.1' so the pairing handshake does not fail with 516.
-	const isAndroid = config.browser[1].toLocaleLowerCase().includes('android')
+	const browserPlatform = config.browser[1].toLocaleLowerCase()
+	const isAndroid = browserPlatform.includes('android')
+	const isBusiness = browserPlatform.includes('business') || browserPlatform.includes('smb')
 	return {
 		appVersion: {
 			primary: config.version[0],
 			secondary: config.version[1],
 			tertiary: config.version[2]
 		},
-		platform: isAndroid ? proto.ClientPayload.UserAgent.Platform.ANDROID : proto.ClientPayload.UserAgent.Platform.WEB,
+		platform: isAndroid
+			? isBusiness
+				? proto.ClientPayload.UserAgent.Platform.SMB_ANDROID
+				: proto.ClientPayload.UserAgent.Platform.ANDROID
+			: proto.ClientPayload.UserAgent.Platform.WEB,
 		releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
 		osVersion: '0.1',
 		device: isAndroid ? 'Android' : 'Desktop',
@@ -38,8 +44,9 @@ const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
 	}
 }
 
+// WhatsApp closes a WEB client that claims DARWIN with a 428 before it sends a QR,
+// so macOS Desktop stays on WEB_BROWSER. The full sync request is in the device props.
 const PLATFORM_MAP = {
-	'Mac OS': proto.ClientPayload.WebInfo.WebSubPlatform.DARWIN,
 	Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN_HYBRID
 }
 
@@ -90,7 +97,7 @@ export const generateLoginNode = (userJid: string, config: SocketConfig): proto.
 
 const getPlatformType = (platform: string): proto.DeviceProps.PlatformType => {
 	const platformType = platform.toUpperCase()
-	if (platformType === 'ANDROID') {
+	if (platformType === 'ANDROID' || platformType === 'ANDROID BUSINESS' || platformType === 'SMB_ANDROID') {
 		return proto.DeviceProps.PlatformType.ANDROID_PHONE
 	}
 

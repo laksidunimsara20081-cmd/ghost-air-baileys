@@ -28,8 +28,8 @@ const makeMemoryKeyStore = (): SignalKeyStore => {
 				const bucket = update[type as keyof SignalDataSet]!
 				for (const id of Object.keys(bucket)) {
 					const value = (bucket as Record<string, unknown>)[id]
-					if (value === null) delete data[type]![id]
-					else data[type]![id] = value
+					if (value === null) delete data[type][id]
+					else data[type][id] = value
 				}
 			}
 		}
@@ -79,7 +79,7 @@ describe('concurrent encrypt/decrypt on one session', () => {
 	const establish = async (cacheable: boolean) => {
 		const alice = makeParty(cacheable)
 		const bob = makeParty(cacheable)
-		await alice.repository.injectE2ESession({ jid: bobJid, session: (await bundleOf(bob, 1)) as never })
+		await alice.repository.injectE2ESession({ jid: bobJid, session: await bundleOf(bob, 1) })
 
 		// One round trip so both sides hold a running session.
 		const opener = await alice.repository.encryptMessage({ jid: bobJid, data: Buffer.from('open') })
@@ -92,7 +92,7 @@ describe('concurrent encrypt/decrypt on one session', () => {
 		['plain store', false],
 		['cacheable store', true]
 	])('keeps the sending chain monotonic under load (%s)', async (_label, cacheable) => {
-		const { alice, bob } = await establish(cacheable as boolean)
+		const { alice, bob } = await establish(cacheable)
 
 		// Alice enciphers a burst concurrently, exactly like a client answering a
 		// stream of pings without awaiting each send.
@@ -177,14 +177,14 @@ describe('session replacement mid-flight', () => {
 	it('keeps producing readable ciphertext while adopting an incoming prekey session', async () => {
 		const alice = makeParty(true)
 		const bob = makeParty(true)
-		await alice.repository.injectE2ESession({ jid: bobJid, session: (await bundleOf(bob, 1)) as never })
+		await alice.repository.injectE2ESession({ jid: bobJid, session: await bundleOf(bob, 1) })
 
 		const opener = await alice.repository.encryptMessage({ jid: bobJid, data: Buffer.from('open') })
 		await bob.repository.decryptMessage({ jid: aliceJid, type: opener.type, ciphertext: opener.ciphertext })
 
 		// Bob re-establishes: he injects a brand new session towards Alice and
 		// sends a pkmsg on it, while Alice keeps enciphering pongs.
-		await bob.repository.injectE2ESession({ jid: aliceJid, session: (await bundleOf(alice, 2)) as never })
+		await bob.repository.injectE2ESession({ jid: aliceJid, session: await bundleOf(alice, 2) })
 		const rekey = await bob.repository.encryptMessage({ jid: aliceJid, data: Buffer.from('rekey') })
 		expect(rekey.type).toBe('pkmsg')
 
