@@ -71,5 +71,49 @@ describe('newsletterMetadata', () => {
 
 		expect(meta?.viewer_metadata?.mute).toBe('OFF')
 		expect(meta?.viewer_metadata?.role).toBe('SUBSCRIBER')
+		expect(meta?.name).toBe('Test Channel')
+		expect(meta?.subscribers).toBe(42)
+	})
+
+	it('parses binary-prefixed JSON WMex responses from Android companions', async () => {
+		const prefix = Buffer.from([0x04, 0x10])
+		const json = Buffer.from(JSON.stringify({ data: { xwa2_newsletter: rawNewsletterMetadata } }))
+		query.mockResolvedValueOnce({
+			tag: 'iq',
+			attrs: { type: 'result' },
+			content: [{ tag: 'result', attrs: {}, content: Buffer.concat([prefix, json]) }]
+		})
+
+		const meta = await sock.newsletterMetadata('jid', '120363000000000000@newsletter')
+		expect(meta?.id).toBe('120363000000000000@newsletter')
+		expect(meta?.name).toBe('Test Channel')
+		expect(meta?.thread_metadata?.invite).toBe('AbCdEf')
+	})
+
+	it('parses pure binary WMex newsletter responses containing @newsletter', async () => {
+		const rawBinary = Buffer.from('\u0004\u00ff120363400000000000@newsletter\u0001ACTIVE\u00011729270365My Channel')
+		query.mockResolvedValueOnce({
+			tag: 'iq',
+			attrs: { type: 'result' },
+			content: [{ tag: 'result', attrs: {}, content: rawBinary }]
+		})
+
+		const meta = await sock.newsletterMetadata('jid', '120363400000000000')
+		expect(meta?.id).toBe('120363400000000000@newsletter')
+		expect(meta?.name).toBe('My Channel')
+		expect(meta?.creation_time).toBe(1729270365)
+		expect(meta?.state?.type).toBe('ACTIVE')
+		expect(query).toHaveBeenCalledTimes(1)
+	})
+
+	it('extracts the bare invite code from a full WhatsApp channel URL', async () => {
+		query.mockResolvedValueOnce(mexReply({ xwa2_newsletter: rawNewsletterMetadata }))
+
+		await sock.newsletterMetadata('invite', 'https://whatsapp.com/channel/AbCdEf/')
+
+		const sentNode = query.mock.calls[0]?.[0]
+		const queryChild = Array.isArray(sentNode?.content) ? sentNode.content[0] : undefined
+		const payload = JSON.parse(Buffer.from(queryChild?.content as Uint8Array).toString('utf-8'))
+		expect(payload.variables.input).toEqual({ key: 'AbCdEf', type: 'INVITE' })
 	})
 })
